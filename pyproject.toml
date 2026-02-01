@@ -1,0 +1,150 @@
+[project]
+name = "deep-parser"
+version = "0.2.0"
+description = "High-quality multi-modal document parser for RAG preprocessing"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    {name = "Deep Parser Team"}
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+
+dependencies = [
+    # PDF processing
+    "PyMuPDF>=1.27.0",
+    "pdfplumber>=0.12.0",
+
+    # Office document processing
+    "python-pptx>=1.1.0",
+    "python-docx>=1.3.0",
+
+    # HTML processing with PDF conversion
+    "beautifulsoup4>=4.13.0",
+    "lxml>=5.3.0",
+    "weasyprint>=62.0",
+
+    # AWS and LLM clients (async support)
+    "boto3>=1.36.0",
+    "aioboto3>=13.0.0",
+    "openai>=2.0.0",
+    "httpx>=0.28.0",
+
+    # Data validation
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.8.0",
+    "pydantic-extra-types>=2.10.0",
+
+    # Image processing
+    "pillow>=11.0.0",
+
+    # CLI
+    "typer>=0.15.0",
+    "rich>=14.0.0",
+
+    # Utilities
+    "python-dotenv>=1.1.0",
+    "tenacity>=9.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.4.0",
+    "pytest-cov>=6.0.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-mock>=3.14.0",
+    "black>=25.0.0",
+    "ruff>=0.9.0",
+    "mypy>=1.15.0",
+    "pre-commit>=4.0.0",
+    "httpx>=0.28.0",
+]
+
+test = [
+    "pytest>=8.4.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "pytest-mock>=3.14.0",
+    "httpx>=0.28.0",
+]
+
+spark = [
+    "pyspark>=4.0.0",
+]
+
+[project.scripts]
+deep-parser = "deep_parser.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/deep_parser"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312", "py313", "py314"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+select = ["E", "F", "W", "I", "N", "B", "C4", "UP", "PERF", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+
+[tool.mypy]
+python_version = "3.14"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+strict = true
+warn_unreachable = true
+warn_unused_ignores = true
+no_implicit_reexport = true
+
+[[tool.mypy.overrides]]
+module = "fitz.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "pdfplumber.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "pyspark.*"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+addopts = [
+    "--cov=src/deep_parser",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--strict-markers",
+]
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+omit = ["tests/*", "*/__init__.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
